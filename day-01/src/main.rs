@@ -3,21 +3,46 @@ use std::collections::BTreeMap;
 const INPUT: &str = include_str!("../input.txt");
 
 fn main() {
-    let r = product_of_top_three(INPUT);
+    let s = Solution::new(INPUT).unwrap();
+
+    let r = s.top_product();
     eprintln!("{r}");
     assert_eq!(329571312, r);
+
+    let r = s.bottom_product();
+    eprintln!("{r}");
+    assert_eq!(158870400, r);
 }
 
-fn product_of_top_three(example: &str) -> u64 {
-    let mut counts = BTreeMap::new();
-    for n in example.lines().map(|n| n.parse::<u64>().unwrap()) {
-        *counts.entry(n).or_insert(0) += 1;
+struct Solution(Vec<(u64, u64)>);
+
+impl Solution {
+    const N: usize = 3;
+
+    fn new(s: &str) -> Result<Self, std::num::ParseIntError> {
+        let mut counts = BTreeMap::new();
+        for n in s.lines().map(str::parse) {
+            let n = n?;
+            *counts.entry(n).or_insert(0) += 1;
+        }
+
+        let mut counts: Vec<_> = counts.into_iter().collect();
+        counts.sort_unstable_by_key(|(_k, v)| *v);
+
+        Ok(Self(counts))
     }
 
-    let mut counts = counts.into_iter().collect::<Vec<_>>();
-    counts.sort_unstable_by_key(|(_k, v)| *v);
+    fn top_product(&self) -> u64 {
+        self.ids().rev().take(Self::N).product()
+    }
 
-    counts.iter().rev().take(3).map(|(k, _v)| k).product()
+    fn bottom_product(&self) -> u64 {
+        self.ids().take(Self::N).product()
+    }
+
+    fn ids(&self) -> impl DoubleEndedIterator<Item = u64> {
+        self.0.iter().map(|&(k, _v)| k)
+    }
 }
 
 #[cfg(test)]
@@ -28,6 +53,13 @@ mod test {
 
     #[test]
     fn part1_example() {
-        assert_eq!(186276, product_of_top_three(EXAMPLE));
+        let s = Solution::new(EXAMPLE).unwrap();
+        assert_eq!(186276, s.top_product());
+    }
+
+    #[test]
+    fn part2_example() {
+        let s = Solution::new(EXAMPLE).unwrap();
+        assert_eq!(193050, s.bottom_product());
     }
 }
