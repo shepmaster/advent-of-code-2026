@@ -4,10 +4,19 @@ fn main() {
     let part1 = sum_of_minimum_instructions(INPUT);
     eprintln!("{part1}");
     assert_eq!(part1, 7893);
+
+    let part2 = minimum_instructions_no_newlines(INPUT);
+    eprintln!("{part2}");
+    assert_eq!(part2, 1995);
 }
 
 fn sum_of_minimum_instructions(barcodes: &str) -> usize {
     barcodes.lines().map(minimum_instructions).sum()
+}
+
+fn minimum_instructions_no_newlines(barcodes: &str) -> usize {
+    let barcode = barcodes.replace("\n", "");
+    minimum_instructions(&barcode)
 }
 
 fn minimum_instructions(barcode: &str) -> usize {
@@ -79,5 +88,12 @@ mod test {
     #[test]
     fn part_1_all_unique() {
         assert_eq!(6, minimum_instructions("roygbv"));
+    }
+
+    const EXAMPLE: &str = include_str!("../example.txt");
+
+    #[test]
+    fn part_2() {
+        assert_eq!(16, minimum_instructions_no_newlines(EXAMPLE));
     }
 }
