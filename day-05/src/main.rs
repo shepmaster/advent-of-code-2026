@@ -6,6 +6,10 @@ fn main() {
     let part1 = sum_of_distinct_button_presses(INPUT, 3);
     eprintln!("{part1}");
     assert_eq!(18827, part1);
+
+    let part2 = sum_of_all_distinct_button_presses(INPUT);
+    eprintln!("{part2}");
+    assert_eq!(40752998, part2);
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -85,11 +89,7 @@ fn digits_in_base(mut v: u64, base: u64) -> impl Iterator<Item = (u64, u32)> {
 }
 
 fn sum_of_distinct_button_presses(buttons: &str, n_presses: usize) -> u64 {
-    let buttons = buttons
-        .split(" ")
-        .map(Operation::from_str)
-        .collect::<Result<Vec<_>, _>>()
-        .unwrap();
+    let buttons = parse_buttons(buttons);
 
     let mut visited = BTreeSet::from_iter([0]);
     let mut next_visited = BTreeSet::new();
@@ -110,6 +110,45 @@ fn sum_of_distinct_button_presses(buttons: &str, n_presses: usize) -> u64 {
     // eprintln!("{visited:?}");
 
     visited.iter().sum()
+}
+
+fn sum_of_all_distinct_button_presses(buttons: &str) -> u64 {
+    let buttons = parse_buttons(buttons);
+
+    let mut visited = BTreeSet::from_iter([0]);
+    let mut next_visited = BTreeSet::new();
+
+    loop {
+        next_visited.extend(visited.iter().flat_map(|&start| {
+            buttons
+                .iter()
+                .map(move |b| {
+                    let makes = b.apply(start);
+                    // eprintln!("{start} -> {b:?} => {makes}");
+                    makes
+                })
+                .filter(|&v| v <= 9999)
+        }));
+
+        if visited.len() == next_visited.len() {
+            break;
+        }
+
+        mem::swap(&mut visited, &mut next_visited);
+        next_visited.clear();
+    }
+
+    // eprintln!("{visited:?}");
+
+    visited.iter().sum()
+}
+
+fn parse_buttons(buttons: &str) -> Vec<Operation> {
+    buttons
+        .split(" ")
+        .map(Operation::from_str)
+        .collect::<Result<_, _>>()
+        .unwrap()
 }
 
 #[cfg(test)]
@@ -179,5 +218,10 @@ mod test {
 
         assert_eq!(2, b.apply(26));
         assert_eq!(0, b.apply(2));
+    }
+
+    #[test]
+    fn part_2() {
+        assert_eq!(35332647, sum_of_all_distinct_button_presses(EXAMPLE));
     }
 }
